@@ -1,0 +1,75 @@
+# =========================
+# CONFIGURATION
+# =========================
+
+TARGET_CO2 = 420            # ppm
+AREA_VOLUME = 1_000_000     # m^3
+NUM_TREES = 100
+MAX_ABSORPTION_PER_TREE = 50  # grams per cycle
+K = 0.02  # ppm → grams conversion constant (simplified)
+KP = 0.01  # proportional control constant
+
+
+# =========================
+# SENSOR INPUT (SIMULATED)
+# =========================
+
+def read_co2_sensor():
+    """
+    Simulates reading CO2 concentration from a sensor.
+    Replace this with real sensor input later.
+    """
+    return 460  # ppm (example)
+
+
+# =========================
+# CONTROL LOGIC
+# =========================
+
+def calculate_efficiency(current_co2):
+    error = current_co2 - TARGET_CO2
+
+    if error <= 0:
+        return 0.0  # no action needed
+
+    # Total CO2 to remove (simplified model)
+    total_co2_to_remove = K * error * AREA_VOLUME  # grams
+
+    # CO2 each tree should absorb
+    co2_per_tree = total_co2_to_remove / NUM_TREES
+
+    # Convert to efficiency (0 → 1)
+    efficiency = co2_per_tree / MAX_ABSORPTION_PER_TREE
+
+    # Clamp efficiency between 0 and 1
+    efficiency = max(0.0, min(efficiency, 1.0))
+
+    return efficiency
+
+
+# =========================
+# ACTUATOR OUTPUT
+# =========================
+
+def send_efficiency_signal(efficiency):
+    """
+    Sends efficiency command to artificial trees.
+    In real life: PWM signal / serial / voltage output
+    """
+    print(f"🌳 Artificial trees set to {efficiency*100:.1f}% efficiency")
+
+
+# =========================
+# MAIN LOOP
+# =========================
+
+def main():
+    current_co2 = read_co2_sensor()
+    print(f"📡 Current CO₂ level: {current_co2} ppm")
+
+    efficiency = calculate_efficiency(current_co2)
+    send_efficiency_signal(efficiency)
+
+
+# Run system
+main()
